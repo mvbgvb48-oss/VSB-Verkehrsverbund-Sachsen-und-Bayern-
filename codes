@@ -1,0 +1,30 @@
+import os
+import discord
+from discord.ext import commands, tasks
+
+TOKEN = os.getenv("DISCORD_TOKEN")
+
+intents = discord.Intents.default()
+intents.message_content = True
+
+bot = commands.Bot(command_prefix="!", intents=intents)
+
+@bot.event
+async def on_ready():
+    print(f"✅ Bot ist online: {bot.user}")
+
+    if not deutsch_nachrichten.is_running():
+        deutsch_nachrichten.start()
+
+@tasks.loop(minutes=10)
+async def deutsch_nachrichten():
+    for guild in bot.guilds:
+        channel = discord.utils.get(
+            guild.text_channels,
+            name="🇩🇪・deutsch-chat"
+        )
+
+        if channel:
+            await channel.send("🇩🇪 Hallo! Ich bin der deutsche Bot. 👋")
+
+bot.run(TOKEN)
